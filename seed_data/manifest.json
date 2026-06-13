@@ -1,0 +1,12 @@
+{
+  "database": "skripsi_similarity_v2",
+  "collections": {
+    "documents": 115,
+    "users": 1
+  },
+  "demo_account": {
+    "email": "demo@skripsi.local",
+    "password": "demo12345"
+  },
+  "notes": "Data ini disiapkan untuk demo penguji. User asli tidak disertakan."
+}

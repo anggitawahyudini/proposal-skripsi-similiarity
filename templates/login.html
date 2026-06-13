@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Sistem Similarity</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #eaf4ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            width: 800px;
+            height: 500px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .left {
+            width: 50%;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            padding: 60px 30px;
+            text-align: center;
+        }
+
+        .left h2 {
+            margin-bottom: 10px;
+        }
+
+        .left button {
+            background: white;
+            color: #007bff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .right {
+            width: 50%;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .right h2 {
+            color: #007bff;
+        }
+
+        input {
+            width: 80%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .btn {
+            background: #007bff;
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 20px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #0056b3;
+        }
+
+        .switch {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .switch a {
+            color: #007bff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="left">
+        <h2>Selamat Datang</h2>
+        <p>Masuk untuk menggunakan sistem deteksi kemiripan dokumen</p>
+        <a href="/register"><button>Daftar Akun</button></a>
+    </div>
+
+    <div class="right">
+        <h2>Login</h2>
+        <form method="POST" action="/login">
+            <input type="email" name="email" placeholder="Email" required><br>
+            <input type="password" name="password" placeholder="Password" required><br>
+            <button class="btn" type="submit">Login</button>
+        </form>
+        <div class="switch">
+            Belum punya akun? <a href="/register">Daftar</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

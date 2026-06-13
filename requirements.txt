@@ -1,0 +1,9 @@
+Flask
+Flask-Bcrypt
+numpy
+sentence-transformers
+scikit-learn
+pymongo
+dnspython
+pdfplumber==0.11.7
+python-dotenv

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Sistem Deteksi Kemiripan Dokumen</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f8fb;
+    margin: 0;
+    padding: 30px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+h2 {
+    color: #1e3a8a;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+}
+
+.status-box {
+    padding: 15px;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+.original {
+    background: #e6f9f0;
+    border-left: 6px solid #28a745;
+}
+
+.plagiarized {
+    background: #fdecea;
+    border-left: 6px solid #dc3545;
+}
+
+.upload-area {
+    border: 2px dashed #aaa;
+    padding: 40px;
+    text-align: center;
+    cursor: pointer;
+    border-radius: 10px;
+}
+
+.upload-area:hover {
+    background: #eef;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+button {
+    padding: 10px 25px;
+    background: #1e3a8a;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    margin-top: 15px;
+}
+
+.paragraf-baru {
+    background: #eef2ff;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.paragraf-mirip {
+    background: #fdecea;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.mirip {
+    color: red;
+    font-weight: bold;
+}
+
+.viewer {
+    background: white;
+    padding: 30px;
+    height: 500px;
+    overflow-y: scroll;
+    line-height: 1.8;
+}
+
+mark {
+    border-radius: 4px;
+    padding: 2px 4px;
+    background: yellow;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 40px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    background: #1e3a8a;
+    color: white;
+    border-radius: 8px;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+/* ========================= */
+/* 🔥 TURNITIN LOADING */
+/* ========================= */
+#loadingOverlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+}
+
+.loader-box {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+    width: 320px;
+    color: #1e3a8a;
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 5px solid #ddd;
+    border-top: 5px solid #1e3a8a;
+    border-radius: 50%;
+    margin: auto;
+    animation: spin 1s linear infinite;
+    margin-bottom: 15px;
+}
+
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🔥 LOADING OVERLAY (TIDAK MENGUBAH BACKEND) -->
+<div id="loadingOverlay">
+    <div class="loader-box">
+        <div class="spinner"></div>
+        <h3>🔍 Sedang Menganalisis Dokumen...</h3>
+        <p>Harap tunggu proses similarity berjalan</p>
+    </div>
+</div>
+
+<div class="container">
+
+<h2>🔍 Sistem Deteksi Kemiripan Dokumen</h2>
+
+<!-- UPLOAD (TIDAK DIUBAH) -->
+<div class="card">
+<form action="/upload" method="post" enctype="multipart/form-data">
+
+<div class="upload-area" id="uploadArea">
+    <p>📂 Klik atau Drop file PDF</p>
+    <input type="file" name="file" id="fileInput" required>
+</div>
+
+<p id="fileName">Belum ada file</p>
+
+<button type="submit">Analisis</button>
+
+</form>
+</div>
+
+<!-- STATUS (TIDAK DIUBAH) -->
+{% if results is defined %}
+<div class="status-box {{ 'original' if results|length == 0 else 'plagiarized' }}">
+    {{ 'Tidak ditemukan kemiripan' if results|length == 0 else 'Ditemukan kemiripan' }}
+</div>
+{% endif %}
+
+<!-- HASIL (TIDAK DIUBAH) -->
+{% if results %}
+<div class="card">
+<h3>📊 Hasil Kemiripan Dokumen</h3>
+
+<table width="100%">
+<tr>
+<th>Dokumen</th>
+<th>Similarity</th>
+<th>Status</th>
+</tr>
+
+{% for r in results %}
+<tr>
+<td>{{ r.file }}</td>
+<td>{{ r.score }} ({{ r.percent }}%)</td>
+<td>{{ r.status }}</td>
+</tr>
+{% endfor %}
+</table>
+</div>
+{% endif %}
+
+<!-- EVIDENCE (TIDAK DIUBAH) -->
+{% if evidence %}
+<div class="card">
+<h3>🧠 Analisis Kemiripan Paragraf</h3>
+
+{% for e in evidence %}
+<div class="card">
+
+<p><b>📄 Dokumen:</b> {{ e.dokumen }}</p>
+
+<span class="badge">Paragraf Baru: {{ e.bab_baru }}</span>
+<p><b>Paragraf {{ e.index_baru }}</b></p>
+
+<div class="paragraf-baru">
+{{ e.paragraf_baru | safe }}
+</div>
+
+<p class="mirip">
+⚠️ Mirip dengan ({{ e.bab_lama }}) paragraf {{ e.index_lama }} — Score: {{ e.score }}
+</p>
+
+<div class="paragraf-mirip">
+{{ e.paragraf_lama | safe }}
+</div>
+
+</div>
+{% endfor %}
+
+</div>
+{% endif %}
+
+<div class="footer">
+Sistem SBERT & Cosine Similarity
+</div>
+
+</div>
+
+<script>
+const uploadArea = document.getElementById("uploadArea");
+const fileInput = document.getElementById("fileInput");
+const fileName = document.getElementById("fileName");
+const form = document.querySelector("form");
+const loading = document.getElementById("loadingOverlay");
+
+/* drag & click upload */
+uploadArea.addEventListener("click", () => fileInput.click());
+
+fileInput.addEventListener("change", function () {
+    if (this.files[0]) {
+        const ext = this.files[0].name.split('.').pop().toLowerCase();
+
+        if (ext !== "pdf") {
+            alert("❌ File harus PDF!");
+            fileInput.value = "";
+            fileName.textContent = "Belum ada file";
+            return;
+        }
+
+        fileName.textContent = this.files[0].name;
+    }
+});
+
+/* drag drop */
+uploadArea.addEventListener("dragover", e => e.preventDefault());
+
+uploadArea.addEventListener("drop", e => {
+    e.preventDefault();
+    fileInput.files = e.dataTransfer.files;
+    fileInput.dispatchEvent(new Event("change"));
+});
+
+/* 🔥 LOADING SAAT SUBMIT (TURNITIN STYLE) */
+form.addEventListener("submit", function () {
+    loading.style.display = "flex";
+});
+</script>
+
+</body>
+</html>
